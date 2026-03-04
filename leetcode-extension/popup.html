@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 300px;
+      margin: 0;
+      padding: 16px;
+      font-family: 'Comic Sans MS', 'Comic Neue', sans-serif;
+      background: linear-gradient(135deg,#e9ecef,#dfe4ea);
+    }
+
+    /* Main Card */
+    .container {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow:
+        0 10px 25px rgba(0,0,0,0.08),
+        inset 0 1px 0 rgba(255,255,255,0.6);
+      border: 2px solid #2f2f2f;
+    }
+
+    h2 {
+      text-align: center;
+      margin: 0 0 18px 0;
+      font-size: 22px;
+      color: #2f2f2f;
+      letter-spacing: 0.5px;
+    }
+
+    /* Dropdown */
+    select {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      border-radius: 12px;
+      border: 2px solid #333;
+      background: linear-gradient(180deg,#bfe2ff,#a9d6ff);
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    select:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Toggle Row */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 24px 0;
+      font-size: 15px;
+      color: #333;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 24px;
+    }
+
+    .switch input {
+      display: none;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #f4f4f4;
+      border: 2px solid #333;
+      border-radius: 30px;
+      transition: 0.3s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 2px;
+      background: white;
+      border-radius: 50%;
+      border: 2px solid #333;
+      transition: 0.3s;
+    }
+
+    input:checked + .slider {
+      background: #c8f7c8;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    /* Save Button */
+    button {
+      width: 100%;
+      padding: 13px;
+      font-size: 17px;
+      border-radius: 12px;
+      border: 2px solid #333;
+      background: linear-gradient(180deg,#7af07a,#5ddc5d);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 #2f7a2f;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 0 #2f7a2f;
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #2f7a2f;
+    }
+
+    #status {
+      margin-top: 14px;
+      font-size: 13px;
+      text-align: center;
+      font-family: sans-serif;
+      color: #555;
+      min-height: 16px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h2>Save to repo</h2>
+
+    <select id="folderSelect">
+      <option value="" disabled selected>Select folder..</option>
+    </select>
+
+    <div class="toggle-row">
+      <span>Generate description</span>
+
+      <label class="switch">
+        <input type="checkbox" id="aiToggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <button id="saveBtn">Save Problem</button>
+
+    <div id="status"></div>
+
+  </div>
+
+<script src="popup.js"></script>
+
+</body>
+</html>

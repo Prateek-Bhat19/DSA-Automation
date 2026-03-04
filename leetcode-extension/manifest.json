@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "DSA Repo Saver",
+  "version": "1.0",
+  "description": "Saves LeetCode and GFG solutions to local DSA repository.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "host_permissions": [
+    "https://leetcode.com/*",
+    "https://www.geeksforgeeks.org/*",
+    "https://practice.geeksforgeeks.org/*",
+    "http://localhost:3000/*"
+  ]
+}
