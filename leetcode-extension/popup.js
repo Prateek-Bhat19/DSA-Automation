@@ -1,10 +1,15 @@
+function setStatus(message, state = '') {
+    document.getElementById('statusText').textContent = message;
+    document.getElementById('statusDot').className = 'status-dot ' + state;
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
     const folderSelect = document.getElementById('folderSelect');
     try {
         const response = await fetch('http://localhost:3000/folders');
         const data = await response.json();
         if (response.ok && data.folders) {
-            folderSelect.innerHTML = '<option value="" disabled selected>Select folder..</option>';
+            folderSelect.innerHTML = '<option value="" disabled selected>Choose folder...</option>';
             data.folders.forEach(folderName => {
                 const option = document.createElement('option');
                 option.value = folderName;
@@ -13,15 +18,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         } else {
             folderSelect.innerHTML = '<option value="">Error loading folders</option>';
+            setStatus('error loading folders', 'error');
         }
     } catch (error) {
         folderSelect.innerHTML = '<option value="">Is local server running?</option>';
+        setStatus('server not found', 'error');
     }
 });
 
 document.getElementById('saveBtn').addEventListener('click', async () => {
-    // 1. Securely lock down UI variables immediately
-    const statusDiv = document.getElementById('status');
     const folderDropdown = document.getElementById('folderSelect');
     const aiCheckbox = document.getElementById('aiToggle');
 
@@ -29,13 +34,11 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
     const isAiEnabled = aiCheckbox ? aiCheckbox.checked : false;
 
     if (!selectedFolder || selectedFolder === "") {
-        statusDiv.innerText = "Please select a folder first!";
-        statusDiv.style.color = "red";
+        setStatus('select a folder first', 'error');
         return;
     }
 
-    statusDiv.innerText = "Hunting for code...";
-    statusDiv.style.color = "black";
+    setStatus('hunting for code...', 'active');
 
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab || !tab.url) return;
@@ -45,21 +48,18 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
     const platform = isLeetCode ? "LC" : (isGFG ? "GFG" : "UNKNOWN");
 
     if (platform === "UNKNOWN") {
-        statusDiv.innerText = "Error: Not a LeetCode or GFG page.";
-        statusDiv.style.color = "red";
+        setStatus('not a LeetCode or GFG page', 'error');
         return;
     }
 
-    // 2. Inject Scraper (world: 'MAIN' is critical to bypass GFG security)
     chrome.scripting.executeScript({
         target: { tabId: tab.id, allFrames: true },
-        world: 'MAIN', 
+        world: 'MAIN',
         func: scrapeProblemData,
         args: [isLeetCode]
     }, async (injectionResults) => {
         if (!injectionResults) {
-            statusDiv.innerText = "Failed to inject scraper.";
-            statusDiv.style.color = "red";
+            setStatus('failed to inject scraper', 'error');
             return;
         }
 
@@ -77,45 +77,39 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
             }
         }
 
-        // The line 81 Guardrail - This only triggers if the bypass fails!
         if (!finalCode) {
-            statusDiv.innerText = "Could not find code. Click inside the editor once and try again.";
-            statusDiv.style.color = "red";
+            setStatus('click inside editor and retry', 'error');
             return;
         }
 
-        statusDiv.innerText = isAiEnabled ? "Sending to server (with AI)..." : "Saving locally...";
+        setStatus(isAiEnabled ? 'sending with AI...' : 'saving...', 'active');
 
         try {
             const response = await fetch('http://localhost:3000/save-problem', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    targetFolder: selectedFolder, 
-                    problemTitle: finalTitle, 
-                    code: finalCode, 
-                    generateAI: isAiEnabled, 
-                    platform: platform 
+                body: JSON.stringify({
+                    targetFolder: selectedFolder,
+                    problemTitle: finalTitle,
+                    code: finalCode,
+                    generateAI: isAiEnabled,
+                    platform: platform
                 })
             });
 
             const data = await response.json();
-            
+
             if (response.ok) {
-                statusDiv.innerText = data.message; 
-                statusDiv.style.color = "green";
+                setStatus(data.message, 'active');
             } else {
-                statusDiv.innerText = `Error: ${data.error}`;
-                statusDiv.style.color = "red";
+                setStatus(data.error, 'error');
             }
         } catch (error) {
-            statusDiv.innerText = "Error connecting to local server.";
-            statusDiv.style.color = "red";
+            setStatus('error connecting to server', 'error');
         }
     });
 });
 
-// 3. The Ultimate Bypass Scraper
 function scrapeProblemData(isLeetCode) {
     let title = "Unknown Problem";
     try {
@@ -130,15 +124,13 @@ function scrapeProblemData(isLeetCode) {
 
     let code = "";
     try {
-        // Method 1: Ask the Monaco Engine directly (Perfect for modern GFG & LC)
         if (window.monaco && window.monaco.editor) {
             const models = window.monaco.editor.getModels();
             if (models.length > 0) {
                 code = models[0].getValue();
             }
         }
-        
-        // Method 2: Ask the Ace Engine directly (For older GFG problems)
+
         if (!code && window.ace && window.ace.edit) {
             const aceElements = document.querySelectorAll('.ace_editor');
             if (aceElements.length > 0) {
@@ -146,7 +138,6 @@ function scrapeProblemData(isLeetCode) {
             }
         }
 
-        // Method 3: React Fiber Memory bypass
         if (!code) {
             const editors = document.querySelectorAll('.monaco-editor');
             for (const editor of editors) {
@@ -165,7 +156,6 @@ function scrapeProblemData(isLeetCode) {
             }
         }
 
-        // Method 4: Desperation DOM Scraping
         if (!code) {
             const lines = Array.from(document.querySelectorAll('.view-line, .ace_line'));
             if (lines.length > 0) {

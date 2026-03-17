@@ -1,167 +1,291 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="UTF-8">
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       width: 300px;
-      margin: 0;
-      padding: 16px;
-      font-family: 'Comic Sans MS', 'Comic Neue', sans-serif;
-      background: linear-gradient(135deg,#e9ecef,#dfe4ea);
+      padding: 14px;
+      font-family: 'DM Sans', sans-serif;
+      background: #0e0e0f;
     }
 
-    /* Main Card */
-    .container {
-      background: #ffffff;
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow:
-        0 10px 25px rgba(0,0,0,0.08),
-        inset 0 1px 0 rgba(255,255,255,0.6);
-      border: 2px solid #2f2f2f;
+    .panel {
+      background: #18181b;
+      border-radius: 16px;
+      border: 1px solid #2e2e33;
+      overflow: hidden;
     }
 
-    h2 {
-      text-align: center;
-      margin: 0 0 18px 0;
-      font-size: 22px;
-      color: #2f2f2f;
-      letter-spacing: 0.5px;
+    .panel-header {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid #2e2e33;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    /* Dropdown */
-    select {
+    .header-icon {
+      width: 28px;
+      height: 28px;
+      background: #4ade80;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f4f4f5;
+      letter-spacing: -0.01em;
+      flex: 1;
+    }
+
+    .badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      background: #27272a;
+      color: #71717a;
+      padding: 2px 8px;
+      border-radius: 20px;
+      border: 1px solid #3f3f46;
+      letter-spacing: 0.03em;
+    }
+
+    .panel-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #52525b;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    .select-wrapper select {
       width: 100%;
-      padding: 12px;
-      font-size: 15px;
-      border-radius: 12px;
-      border: 2px solid #333;
-      background: linear-gradient(180deg,#bfe2ff,#a9d6ff);
-      font-family: inherit;
-      cursor: pointer;
+      padding: 10px 36px 10px 12px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      border-radius: 10px;
+      border: 1px solid #3f3f46;
+      background: #27272a;
+      color: #d4d4d8;
       outline: none;
-      transition: 0.2s;
+      appearance: none;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
     }
 
-    select:hover {
-      transform: translateY(-1px);
+    .select-wrapper select:hover {
+      border-color: #52525b;
+      background: #2c2c30;
     }
 
-    /* Toggle Row */
+    .select-wrapper select:focus {
+      border-color: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.12);
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #52525b;
+    }
+
     .toggle-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin: 24px 0;
-      font-size: 15px;
-      color: #333;
+      justify-content: space-between;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      padding: 10px 12px;
     }
 
-    /* Toggle Switch */
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: #d4d4d8;
+    }
+
+    .toggle-sub {
+      font-size: 11px;
+      color: #52525b;
+    }
+
     .switch {
       position: relative;
-      display: inline-block;
-      width: 48px;
-      height: 24px;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
     }
 
-    .switch input {
-      display: none;
-    }
+    .switch input { display: none; }
 
     .slider {
       position: absolute;
       inset: 0;
-      background: #f4f4f4;
-      border: 2px solid #333;
+      background: #3f3f46;
       border-radius: 30px;
-      transition: 0.3s;
+      transition: background 0.25s;
+      cursor: pointer;
     }
 
     .slider:before {
+      content: '';
       position: absolute;
-      content: "";
-      height: 16px;
       width: 16px;
+      height: 16px;
       left: 3px;
-      bottom: 2px;
-      background: white;
+      top: 3px;
+      background: #71717a;
       border-radius: 50%;
-      border: 2px solid #333;
-      transition: 0.3s;
+      transition: transform 0.25s, background 0.25s;
     }
 
     input:checked + .slider {
-      background: #c8f7c8;
+      background: rgba(74, 222, 128, 0.2);
     }
 
     input:checked + .slider:before {
-      transform: translateX(22px);
+      transform: translateX(18px);
+      background: #4ade80;
     }
 
-    /* Save Button */
-    button {
+    .divider {
+      height: 1px;
+      background: #27272a;
+      margin: 0 -18px;
+    }
+
+    .save-btn {
       width: 100%;
-      padding: 13px;
-      font-size: 17px;
-      border-radius: 12px;
-      border: 2px solid #333;
-      background: linear-gradient(180deg,#7af07a,#5ddc5d);
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      border-radius: 10px;
+      border: none;
+      background: #4ade80;
+      color: #052e16;
       cursor: pointer;
-      font-family: inherit;
-      transition: all 0.15s ease;
-      box-shadow: 0 4px 0 #2f7a2f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+      transition: background 0.15s, transform 0.1s;
     }
 
-    button:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 0 #2f7a2f;
+    .save-btn:hover { background: #22c55e; }
+    .save-btn:active { transform: scale(0.98); }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #52525b;
+      padding: 0 2px;
+      min-height: 18px;
+      font-family: 'DM Mono', monospace;
     }
 
-    button:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #2f7a2f;
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3f3f46;
+      flex-shrink: 0;
+      transition: background 0.2s;
     }
 
-    #status {
-      margin-top: 14px;
-      font-size: 13px;
-      text-align: center;
-      font-family: sans-serif;
-      color: #555;
-      min-height: 16px;
-    }
-
+    .status-dot.active { background: #4ade80; }
+    .status-dot.error  { background: #f87171; }
   </style>
 </head>
-
 <body>
 
-  <div class="container">
-
-    <h2>Save to repo</h2>
-
-    <select id="folderSelect">
-      <option value="" disabled selected>Select folder..</option>
-    </select>
-
-    <div class="toggle-row">
-      <span>Generate description</span>
-
-      <label class="switch">
-        <input type="checkbox" id="aiToggle" checked>
-        <span class="slider"></span>
-      </label>
+  <div class="panel">
+    <div class="panel-header">
+      <div class="header-icon">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 1v9M7 1L4 4M7 1l3 3M2 11h10" stroke="#052e16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="panel-title">Save to repo</span>
+      <span class="badge">GIT</span>
     </div>
 
-    <button id="saveBtn">Save Problem</button>
+    <div class="panel-body">
 
-    <div id="status"></div>
+      <div>
+        <div class="field-label">Destination</div>
+        <div class="select-wrapper">
+          <select id="folderSelect">
+            <option value="" disabled selected>Choose folder...</option>
+          </select>
+          <svg class="select-arrow" viewBox="0 0 10 6" fill="none" width="10" height="6">
+            <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
 
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <span class="toggle-title">AI description</span>
+          <span class="toggle-sub">Auto-generate commit note</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="aiToggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="divider"></div>
+
+      <button class="save-btn" id="saveBtn">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <path d="M7.5 1v10M7.5 1L4 4.5M7.5 1l3.5 3.5M1 11.5v1a1 1 0 001 1h11a1 1 0 001-1v-1"
+            stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Save Problem
+      </button>
+
+      <div class="status-bar">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">ready</span>
+      </div>
+
+    </div>
   </div>
 
 <script src="popup.js"></script>
